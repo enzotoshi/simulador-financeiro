@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Simulador Big Data Antifraude</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-background">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-container">
+    <header class="glass-header">
+      <div class="title-container">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <h1>Missão: Financeiro (Antifraude)</h1>
+          <p class="subtitle">Cenário: Bloquear transação &lt; 200ms</p>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="statbox">
+          <span class="stat-label">Latência Média</span>
+          <span class="stat-value" id="avg-latency">0 ms</span>
+        </div>
+        <div class="statbox">
+          <span class="stat-label">Dentro do SLA (&lt;200ms)</span>
+          <span class="stat-value sl-green" id="sla-ok">100%</span>
+        </div>
+        <div class="status-badge pulse-active" id="status-badge">ONLINE</div>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <!-- Painel de Controle -->
+      <section class="panel control-panel glass">
+        <div class="panel-header">
+          <h2>Passos: Controle do Motor</h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </div>
+        
+        <div class="control-group">
+          <div class="control-label-row">
+            <label>Passo: Precisão vs Falso Positivo (Sensibilidade)</label>
+            <span id="sensitivity-val" class="control-value">50%</span>
+          </div>
+          <input type="range" id="sensitivity-slider" min="1" max="100" value="50">
+          <small>Aumentar melhora a detecção de fraude, mas eleva os falsos positivos.</small>
+        </div>
+
+        <div class="control-group switch-group mt-xl">
+          <div class="switch-info">
+            <label class="switch-title">Passo: Pipeline em memória</label>
+            <small>Desativar simula processamento I/O tradicional baseado em disco.</small>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="pipeline-mode" checked>
+            <span class="toggle-slider round"></span>
+          </label>
+        </div>
+
+        <div class="control-group mt-xl" style="display: flex; gap: 10px; flex-direction: column;">
+          <button id="btn-toggle-sim" class="btn" style="background: var(--accent-blue); color: white;">
+            ⏸️ Pausar Simulação
+          </button>
+          <button id="btn-spike" class="btn btn-warning">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Simular "Black Friday" (Pico TPS)
+          </button>
+        </div>
+      </section>
+
+      <!-- Métricas KPIs -->
+      <section class="panel metrics-panel glass">
+        <div class="panel-header">
+          <h2>Métricas em Tempo Real</h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 12 13 8 21 16"></polygon><polyline points="16 16 21 16 21 11"></polyline></svg>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Volume (TPS)</span>
+            <span class="metric-value font-mono" id="tps-val">0</span>
+            <div class="metric-chart" id="chart-tps"></div>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Latência Máxima</span>
+            <span class="metric-value font-mono" id="max-latency-val">0ms</span>
+            <div class="metric-chart" id="chart-latency"></div>
+          </div>
+          <div class="metric-card alert-bg flex flex-col justify-between">
+            <div>
+              <span class="metric-label">Taxa de Fraude Detectada</span>
+              <span class="metric-value text-red font-mono" id="fraud-rate">0%</span>
+            </div>
+            <div>
+              <span class="metric-label mt-sm">Falsos Positivos Estimados</span>
+              <span class="metric-value text-yellow font-mono text-md" id="fp-rate">0%</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="decision-flow mt-xl">
+          <h3>Fluxo de Decisão (Pipeline Analytics)</h3>
+          <div class="flow-track">
+            <div class="flow-step">
+              <div class="step-icon">1</div>
+              <span>Ingestão</span>
+            </div>
+            <div class="flow-line active-flow"></div>
+            <div class="flow-step">
+              <div class="step-icon">2</div>
+              <span>Enriquecimento</span>
+            </div>
+            <div class="flow-line active-flow"></div>
+            <div class="flow-step">
+              <div class="step-icon">3</div>
+              <span>Modelo ML</span>
+            </div>
+            <div class="flow-line active-flow"></div>
+            <div class="flow-step" id="flow-decision">
+              <div class="step-icon">4</div>
+              <span>Decisão &lt; 200ms</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Feed -->
+      <section class="panel feed-panel glass">
+        <div class="panel-header">
+          <h2>Passo: Simular bloqueio e Notificar cliente (Live Feed)</h2>
+          <div class="pulse-dot"></div>
+        </div>
+        <div class="feed-table-container">
+          <table class="feed-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Local</th>
+                <th>Valor (R$)</th>
+                <th>Score</th>
+                <th>Decisão</th>
+                <th>Tempo</th>
+              </tr>
+            </thead>
+            <tbody id="feed-list">
+              <!-- Rows injected here -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <div id="notifications-container" class="notifications-container"></div>
+  </div>
+
+  <script src="simulator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
